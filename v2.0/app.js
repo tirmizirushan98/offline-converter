@@ -1,4 +1,4 @@
-/* global TOOLS, NOT_SUPPORTED, BrowserEngine, PhotoTool, pdfjsLib, JSZip */
+/* global TOOLS, NOT_SUPPORTED, BrowserEngine, PhotoTool, PdfEditor, pdfjsLib, JSZip */
 (() => {
   const $ = (id) => document.getElementById(id);
   const state = { files: [], engine: null, toolId: null, results: [], inputs: [], cat: 'all', view: 'list', from: 'list' };
@@ -52,6 +52,7 @@
     'to-ods': ['convert', 'Spreadsheets to OpenDocument'], 'to-pptx': ['convert', 'Older slides to PowerPoint'], 'to-odp': ['convert', 'Slides to OpenDocument'],
     'office-to-jpg': ['convert', 'Slides or pages as images'],
     'photo-resize': ['images', 'Visa, passport and exact-size photos'],
+    'sign-pdf': ['edit', 'Draw, type or upload your signature'],
     'to-jpg': ['images', 'Any image, iPhone HEIC included'], 'to-png': ['images', 'Any image to PNG'], 'to-webp': ['images', 'Any image to WebP'],
     'to-tiff': ['images', 'Images to TIFF'], 'to-bmp': ['images', 'Images to BMP'], 'to-gif': ['images', 'Images to GIF'],
   };
@@ -59,7 +60,8 @@
   const POPULAR = ['pdf-to-word', 'merge-pdf', 'compress-pdf', 'images-to-pdf', 'word-to-pdf', 'photo-resize', 'pdf-to-jpg', 'split-pdf', 'compress-images', 'to-jpg', 'excel-to-pdf', 'pdf-to-excel'];
   const VERB = { 'merge-pdf': 'Merge', 'split-pdf': 'Split', 'extract-pages': 'Extract Pages', 'delete-pages': 'Delete Pages', 'rotate-pdf': 'Rotate',
     'compress-pdf': 'Compress', 'compress-images': 'Compress', 'watermark-pdf': 'Add Watermark', 'page-numbers': 'Add Page Numbers', 'remove-metadata': 'Remove Info',
-    'protect-pdf': 'Protect', 'unlock-pdf': 'Unlock', 'photo-resize': 'Create Photo' };
+    'protect-pdf': 'Protect', 'unlock-pdf': 'Unlock', 'photo-resize': 'Create Photo',
+    'sign-pdf': 'Save Signed PDF' };
 
   // glyphs: drawn for 20x20, white on a coloured square
   const G = {
@@ -83,12 +85,13 @@
     stamp: '<path d="M8 10.5L8.3 4.8a1.7 1.7 0 0 1 3.4 0L12 10.5z" fill="currentColor"/><rect x="4" y="11" width="12" height="3" rx="1" fill="currentColor"/><path d="M5 16.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     hash: '<path d="M8 3.5L6.6 16.5M13.4 3.5L12 16.5M4 7.5h12.5M3.5 12.5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     sparkle: '<path d="M9 3l1.7 4.3L15 9l-4.3 1.7L9 15l-1.7-4.3L3 9l4.3-1.7z" fill="currentColor"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/>',
+    sign: '<path d="M3 13.5c2.2-4.5 3.6-7.8 4.6-7.8 1.6 0-1.4 9.3.4 9.3 1.4 0 2.3-4.3 3.4-4.3.9 0 .6 2.9 1.6 2.9.8 0 1.4-1.1 2.2-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 17h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>',
     person: '<rect x="4" y="2.5" width="12" height="15" rx="2" fill="currentColor"/><circle cx="10" cy="8.5" r="2.4" fill="var(--c)"/><path d="M6.3 14.8c.6-2 2-3 3.7-3s3.1 1 3.7 3z" fill="var(--c)"/>',
   };
   const TOOL_GLYPH = { 'merge-pdf': ['merge', 'var(--c-indigo)'], 'split-pdf': ['split', 'var(--c-indigo)'], 'extract-pages': ['pages', 'var(--c-indigo)'], 'delete-pages': ['trash', 'var(--c-indigo)'],
     'rotate-pdf': ['rotate', 'var(--c-indigo)'], 'compress-pdf': ['compress', 'var(--c-teal)'], 'compress-images': ['compress', 'var(--c-teal)'], 'watermark-pdf': ['stamp', 'var(--c-orange)'],
     'page-numbers': ['hash', 'var(--c-orange)'], 'protect-pdf': ['lock', 'var(--c-gray)'], 'unlock-pdf': ['unlock', 'var(--c-gray)'], 'remove-metadata': ['sparkle', 'var(--c-gray)'],
-    'photo-resize': ['person', 'var(--c-pink)'] };
+    'photo-resize': ['person', 'var(--c-pink)'], 'sign-pdf': ['sign', 'var(--c-orange)'] };
   const TARGET_GLYPH = { pdf: 'doc', docx: 'text', odt: 'text', txt: 'text', xlsx: 'table', csv: 'table', ods: 'table', pptx: 'slides', odp: 'slides', html: 'globe' };
   function iconFor(t) {
     const [g, c] = TOOL_GLYPH[t.id] || [TARGET_GLYPH[t.to] || 'photo', FAMILY_COLOR[fam(t.to)]];
@@ -120,7 +123,7 @@
     const exts = files.map(f => extOf(f.name));
     const engineOK = !!(state.engine && state.engine.tools.includes(tool.id) &&
       !(tool.id === 'word-to-excel' && !state.engine.libreoffice && exts.some(e => e !== 'docx')));
-    const editorFrom = tool.editor ? [...tool.browserFrom, 'heic', 'heif', ...(state.engine ? ['tif', 'tiff'] : [])] : null;
+    const editorFrom = tool.editor === 'photo' ? [...tool.browserFrom, 'heic', 'heif', ...(state.engine ? ['tif', 'tiff'] : [])] : null;
     const browserOK = !!(tool.browser && (tool.editor || BrowserEngine.has(tool.id)) &&
       exts.every(e => (editorFrom || tool.browserFrom || tool.from).includes(e)));
     if (engineOK) return { how: 'engine', quality: 'best' };
@@ -156,7 +159,8 @@
     'merge-pdf': 'combine join append', 'split-pdf': 'separate divide cut', 'extract-pages': 'reorder select pages', 'delete-pages': 'remove pages',
     'rotate-pdf': 'turn flip orientation', 'watermark-pdf': 'stamp draft confidential', 'page-numbers': 'paginate numbering',
     'protect-pdf': 'password encrypt secure', 'unlock-pdf': 'decrypt password remove', 'remove-metadata': 'privacy clean author exif hidden metadata',
-    'photo-resize': 'visa passport id crop resize dimensions', 'pdf-to-text': 'copy extract text', 'images-to-pdf': 'scan photos combine jpg png' };
+    'photo-resize': 'visa passport id crop resize dimensions', 'pdf-to-text': 'copy extract text', 'images-to-pdf': 'scan photos combine jpg png',
+    'sign-pdf': 'signature e-sign esign fill initials date docusign' };
   const ALIAS = { word: 'docx', doc: 'docx', excel: 'xlsx', xls: 'xlsx', powerpoint: 'pptx', ppt: 'pptx', jpeg: 'jpg', image: 'jpg', images: 'jpg', picture: 'jpg', photo: 'jpg', text: 'txt', markdown: 'md', web: 'html' };
   function search(q) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -358,14 +362,17 @@
 
     // options
     const box = $('options');
-    if (tool.editor === 'photo') {
-      box.className = 'options rows freeform';
+    if (tool.editor) {
+      box.className = `options rows freeform${tool.editor === 'photo' ? '' : ' wide'}`;
       $('options-group').hidden = !(ok && p.how);
-      if (ok && p.how && state.editorFor !== state.files[0]) {
+      const key = ok && p.how;
+      if (key && (state.editorFor !== state.files[0] || state.editorKey !== tool.id)) {
         state.editorFor = state.files[0];
-        PhotoTool.mount(box, state.files[0], state.engine).catch(e => { state.editorFor = null; box.innerHTML = ''; setStatus(e.message || String(e), true); });
+        state.editorKey = tool.id;
+        const opening = tool.editor === 'photo' ? PhotoTool.mount(box, state.files[0], state.engine) : PdfEditor.mount(box, state.files[0], tool.editor);
+        opening.catch(e => { state.editorFor = null; box.innerHTML = ''; setStatus(e.message || String(e), true); });
       }
-      if (!(ok && p.how)) { state.editorFor = null; box.innerHTML = ''; }
+      if (!key) { state.editorFor = null; box.innerHTML = ''; }
     } else {
       state.editorFor = null;
       box.className = 'options rows';
@@ -505,6 +512,7 @@
       let results = [];
       const run = (files) => p.how === 'engine' ? runEngine(tool, files, opts) : BrowserEngine.run(tool.id, files, opts);
       if (tool.editor === 'photo') { setStatus('Creating photo…'); results = await PhotoTool.exportFiles(); }
+      else if (tool.editor) { setStatus('Saving…'); results = await PdfEditor.exportFiles(); }
       else if (tool.multi) { setStatus(`Working on ${plural(state.files.length, 'file')}…`); results = await run(state.files); }
       else {
         for (let i = 0; i < state.files.length; i++) {

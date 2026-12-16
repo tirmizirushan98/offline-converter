@@ -69,6 +69,8 @@ const TOOLS = [
   { id: 'page-numbers', group: 'Edit PDF', label: 'Add page numbers', to: 'pdf', from: ['pdf'], engine: false, browser: 'good',
     options: [{ id: 'style', label: 'Format', type: 'select', choices: [['n-of', '1 / 10'], ['n', '1'], ['page-n', 'Page 1 of 10']] },
       { id: 'position', label: 'Position', type: 'select', choices: [['bottom-center', 'Bottom centre'], ['bottom-right', 'Bottom right'], ['top-right', 'Top right']] }] },
+  { id: 'sign-pdf', group: 'Edit PDF', label: 'Sign PDF', to: 'pdf', from: ['pdf'], engine: false, browser: 'good', editor: 'sign', maxFiles: 1, featured: true,
+    note: 'Adds a picture of your signature, like signing on paper. It is not a certificate-based digital signature.' },
   { id: 'remove-metadata', group: 'PDF security', label: 'Remove hidden info', to: 'pdf', from: ['pdf'], engine: false, browser: 'good',
     note: 'Clears the author, title, subject, keywords, creating app and dates stored inside the PDF. The pages are not changed.' },
   { id: 'protect-pdf', group: 'PDF security', label: 'Protect PDF with password', to: 'pdf', from: ['pdf'], engine: true, browser: null,
