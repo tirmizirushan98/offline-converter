@@ -722,16 +722,26 @@ const PdfEditor = (() => {
       np.drawImage(jpg, { x: 0, y: 0, width: p.w, height: p.h });
       // keep the words that were not hidden selectable and searchable (invisible text)
       const runs = await textRuns(p);
-      const hit = (r) => boxes.some(b => r.x < b.x + b.w && r.x + r.w > b.x && r.top < b.y + b.h && r.top + r.bh > b.y);
+      const hit = (x, w, r) => boxes.some(b => x < b.x + b.w && x + w > b.x && r.top < b.y + b.h && r.top + r.bh > b.y);
       const ops = [];
+      measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
       for (const r of runs) {
-        if (hit(r)) continue;
-        const t = [...r.str].filter(ch => encodable(helv, ch)).join('');
-        if (!t.trim()) continue;
-        const natural = helv.widthOfTextAtSize(t, r.h) || 1;
-        ops.push(PDFLib.beginText(), PDFLib.setFontAndSize('F0', r.h), PDFLib.setTextRenderingMode(PDFLib.TextRenderingMode.Invisible),
-          PDFLib.setCharacterSqueeze ? PDFLib.setCharacterSqueeze(Math.round((r.w / natural) * 100)) : PDFLib.pushGraphicsState(),
-          PDFLib.moveText(r.x, p.h - r.base), PDFLib.showText(helv.encodeText(t)), PDFLib.endText());
+        measureCtx.font = `100px ${FAMILY_CSS[r.style.kind]}`;
+        const full = measureCtx.measureText(r.str).width || 1;
+        const re = /\S+/g;
+        let m;
+        while ((m = re.exec(r.str))) { // word by word, so only the hidden words are dropped
+          const x = r.x + r.w * measureCtx.measureText(r.str.slice(0, m.index)).width / full;
+          const w = r.w * measureCtx.measureText(m[0]).width / full;
+          if (hit(x, w, r)) continue;
+          const t = [...m[0]].filter(ch => encodable(helv, ch)).join('');
+          if (!t) continue;
+          const natural = helv.widthOfTextAtSize(t + ' ', r.h) || 1;
+          const space = r.w * measureCtx.measureText(' ').width / full;
+          ops.push(PDFLib.beginText(), PDFLib.setFontAndSize('F0', r.h), PDFLib.setTextRenderingMode(PDFLib.TextRenderingMode.Invisible),
+            PDFLib.setCharacterSqueeze(Math.max(10, Math.round(((w + space) / natural) * 100))),
+            PDFLib.moveText(x, p.h - r.base), PDFLib.showText(helv.encodeText(t + ' ')), PDFLib.endText());
+        }
       }
       if (ops.length) {
         np.node.setFontDictionary(PDFLib.PDFName.of('F0'), helv.ref);
