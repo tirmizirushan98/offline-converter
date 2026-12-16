@@ -48,6 +48,11 @@ const TOOLS = [
     options: [DPI, PDF_PASSWORD] },
   { id: 'pdf-to-webp', group: 'Convert from PDF', label: 'PDF → WebP images', to: 'webp', from: ['pdf'], engine: false, browser: 'good', options: [DPI, PDF_PASSWORD],
     note: 'WebP files are smaller than JPG at the same quality and open in every current browser.' },
+  { id: 'ocr-pdf', group: 'Convert from PDF', label: 'OCR: make scans searchable', to: 'pdf', from: ['pdf', ...IMG, ...IMG_EXTRA], engine: false, browser: 'good', browserFrom: ['pdf', ...IMG_BROWSER],
+    options: [{ id: 'lang', label: 'Language of the text', type: 'select', choices: [['eng', 'English'], ['fra', 'French'], ['deu', 'German'], ['spa', 'Spanish'], ['ita', 'Italian'], ['por', 'Portuguese'], ['nld', 'Dutch']] },
+      { id: 'output', label: 'Save as', type: 'select', choices: [['pdf', 'Searchable PDF'], ['txt', 'Text file']] },
+      { id: 'redo', label: 'Pages that already have text', type: 'select', choices: [['skip', 'Leave as they are'], ['all', 'Read them again']] }, PDF_PASSWORD],
+    note: 'Reads the words in scans and photos and adds them as invisible text, so you can search, select and copy. The pages look exactly the same. The first use downloads the text reader (about 7 MB) once.' },
   { id: 'pdf-to-text', group: 'Convert from PDF', label: 'PDF → Text', to: 'txt', from: ['pdf'], engine: true, browser: 'good', options: [PDF_PASSWORD] },
 
   // ---- Organise / optimise PDF
