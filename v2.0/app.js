@@ -19,12 +19,12 @@
   // ---------- file types ----------
   const FAMILY = { pdf: 'pdf', doc: 'doc', docx: 'doc', odt: 'doc', rtf: 'doc', xls: 'xls', xlsx: 'xls', ods: 'xls', csv: 'xls',
     ppt: 'ppt', pptx: 'ppt', odp: 'ppt', jpg: 'img', jpeg: 'img', png: 'img', webp: 'img', gif: 'img', bmp: 'img', heic: 'img', heif: 'img', tif: 'img', tiff: 'img',
-    txt: 'txt', md: 'txt', markdown: 'txt', html: 'web', htm: 'web', zip: 'zip' };
+    txt: 'txt', md: 'txt', markdown: 'txt', html: 'web', htm: 'web', zip: 'zip', epub: 'book' };
   const fam = (ext) => FAMILY[ext] || 'txt';
-  const FAMILY_LABEL = { pdf: 'PDF', doc: 'Word', xls: 'Excel', ppt: 'PowerPoint', img: 'image', txt: 'text', web: 'HTML', zip: 'ZIP' };
-  const FAMILY_COLOR = { pdf: 'var(--c-red)', doc: 'var(--c-word)', xls: 'var(--c-excel)', ppt: 'var(--c-orange)', img: 'var(--c-purple)', txt: 'var(--c-gray)', web: 'var(--c-teal)', zip: 'var(--c-yellow)' };
+  const FAMILY_LABEL = { pdf: 'PDF', doc: 'Word', xls: 'Excel', ppt: 'PowerPoint', img: 'image', txt: 'text', web: 'HTML', zip: 'ZIP', book: 'EPUB' };
+  const FAMILY_COLOR = { pdf: 'var(--c-red)', doc: 'var(--c-word)', xls: 'var(--c-excel)', ppt: 'var(--c-orange)', img: 'var(--c-purple)', txt: 'var(--c-gray)', web: 'var(--c-teal)', zip: 'var(--c-yellow)', book: 'var(--c-orange)' };
   const FORMAT_NAMES = {
-    pdf: 'PDF Document', docx: 'Word Document', xlsx: 'Excel Workbook', pptx: 'PowerPoint Presentation', jpg: 'JPEG Images', png: 'PNG Images', webp: 'WebP Images',
+    epub: 'EPUB E-book', pdf: 'PDF Document', docx: 'Word Document', xlsx: 'Excel Workbook', pptx: 'PowerPoint Presentation', jpg: 'JPEG Images', png: 'PNG Images', webp: 'WebP Images',
     tiff: 'TIFF Image', bmp: 'BMP Image', gif: 'GIF Image', txt: 'Plain Text', html: 'Web Page', csv: 'CSV Table', odt: 'OpenDocument Text', ods: 'OpenDocument Spreadsheet', odp: 'OpenDocument Presentation',
   };
 
@@ -53,6 +53,8 @@
     'office-to-jpg': ['convert', 'Slides or pages as images'],
     'photo-resize': ['images', 'Visa, passport and exact-size photos'],
     'sign-pdf': ['edit', 'Draw, type or upload your signature'],
+    'to-epub': ['convert', 'Word, Markdown, text or PDF as an e-book'], 'epub-to-pdf': ['convert', 'Read an e-book anywhere, as a PDF'],
+    'epub-to-txt': ['convert', 'Just the words of an e-book'],
     'ocr-pdf': ['convert', 'Find, select and copy the words in scans and photos'],
     'redact-pdf': ['security', 'Black out text and areas for good'],
     'compare-pdf': ['organise', 'See every word that changed between two versions'],
@@ -88,6 +90,7 @@
     stamp: '<path d="M8 10.5L8.3 4.8a1.7 1.7 0 0 1 3.4 0L12 10.5z" fill="currentColor"/><rect x="4" y="11" width="12" height="3" rx="1" fill="currentColor"/><path d="M5 16.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     hash: '<path d="M8 3.5L6.6 16.5M13.4 3.5L12 16.5M4 7.5h12.5M3.5 12.5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     sparkle: '<path d="M9 3l1.7 4.3L15 9l-4.3 1.7L9 15l-1.7-4.3L3 9l4.3-1.7z" fill="currentColor"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/>',
+    book: '<path d="M10 5.2C8.4 4 6.2 3.5 3.5 3.6v11.3c2.7-.1 4.9.4 6.5 1.6 1.6-1.2 3.8-1.7 6.5-1.6V3.6c-2.7-.1-4.9.4-6.5 1.6z" fill="currentColor"/><path d="M10 5.2v11.3" stroke="var(--c)" stroke-width="1.1"/>',
     ocr: '<path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M13 3h2.5A1.5 1.5 0 0 1 17 4.5V7M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13M7 17H4.5A1.5 1.5 0 0 1 3 15.5V13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 8h7M6.5 10.5h7M6.5 13h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     redact: '<path d="M5.5 2.5h6l3.5 3.5v11.5h-9.5z" fill="currentColor" opacity=".55"/><rect x="3" y="8" width="14" height="3.4" rx=".8" fill="currentColor"/><rect x="3" y="12.6" width="9" height="3.4" rx=".8" fill="currentColor"/>',
     compare: '<rect x="2.5" y="4" width="6.5" height="12" rx="1.2" fill="currentColor"/><rect x="11" y="4" width="6.5" height="12" rx="1.2" fill="currentColor" opacity=".55"/><path d="M4.3 8h3M4.3 10.5h3M12.8 8h3M12.8 10.5h3" stroke="var(--c)" stroke-width="1.2" stroke-linecap="round"/>',
@@ -98,7 +101,7 @@
     'rotate-pdf': ['rotate', 'var(--c-indigo)'], 'compress-pdf': ['compress', 'var(--c-teal)'], 'compress-images': ['compress', 'var(--c-teal)'], 'watermark-pdf': ['stamp', 'var(--c-orange)'],
     'page-numbers': ['hash', 'var(--c-orange)'], 'protect-pdf': ['lock', 'var(--c-gray)'], 'unlock-pdf': ['unlock', 'var(--c-gray)'], 'remove-metadata': ['sparkle', 'var(--c-gray)'],
     'photo-resize': ['person', 'var(--c-pink)'], 'sign-pdf': ['sign', 'var(--c-orange)'], 'compare-pdf': ['compare', 'var(--c-indigo)'], 'redact-pdf': ['redact', 'var(--c-gray)'], 'ocr-pdf': ['ocr', 'var(--c-red)'] };
-  const TARGET_GLYPH = { pdf: 'doc', docx: 'text', odt: 'text', txt: 'text', xlsx: 'table', csv: 'table', ods: 'table', pptx: 'slides', odp: 'slides', html: 'globe' };
+  const TARGET_GLYPH = { epub: 'book', pdf: 'doc', docx: 'text', odt: 'text', txt: 'text', xlsx: 'table', csv: 'table', ods: 'table', pptx: 'slides', odp: 'slides', html: 'globe' };
   function iconFor(t) {
     const [g, c] = TOOL_GLYPH[t.id] || [TARGET_GLYPH[t.to] || 'photo', FAMILY_COLOR[fam(t.to)]];
     return { g, c };
@@ -167,6 +170,7 @@
     'protect-pdf': 'password encrypt secure', 'unlock-pdf': 'decrypt password remove', 'remove-metadata': 'privacy clean author exif hidden metadata',
     'photo-resize': 'visa passport id crop resize dimensions', 'pdf-to-text': 'copy extract text', 'images-to-pdf': 'scan photos combine jpg png',
     'sign-pdf': 'signature e-sign esign fill initials date docusign',
+    'to-epub': 'ebook e-book epub kindle kobo apple books publish', 'epub-to-pdf': 'ebook e-book epub book print', 'epub-to-txt': 'ebook e-book epub',
     'ocr-pdf': 'ocr scan scanned searchable recognise recognize text extract copy tesseract photo image to text',
     'redact-pdf': 'redaction black out hide censor remove private personal confidential',
     'compare-pdf': 'diff difference versions changes track compare redline' };
