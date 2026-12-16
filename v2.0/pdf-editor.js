@@ -31,13 +31,14 @@ const PdfEditor = (() => {
   }
 
   // ---------- text on a page (used by redact search and text editing) ----------
-  function fontInfo(page, fontName, styles) {
-    let name = '';
-    try { name = page.commonObjs.get(fontName).name || ''; } catch { /* not loaded */ }
-    const fam = (styles[fontName] && styles[fontName].fontFamily) || '';
+  function fontInfo(page, fontName, styles, styleKey) {
+    let name = '', obj = null;
+    try { obj = page.commonObjs.get(fontName); name = (obj && typeof obj === 'object' && obj.name) || ''; } catch { /* not loaded */ }
+    const st = styles[fontName] || styles[styleKey];
+    const fam = (st && st.fontFamily) || '';
     const n = name.replace(/^[A-Z]{6}\+/, '');
-    const bold = /bold|black|heavy|semibold|demi/i.test(n);
-    const italic = /italic|oblique/i.test(n);
+    const bold = /bold|black|heavy|semibold|demi/i.test(n) || !!(obj && obj.bold === true);
+    const italic = /italic|oblique/i.test(n) || !!(obj && obj.italic === true);
     const kind = /courier|mono|consol/i.test(n) || fam === 'monospace' ? 'mono'
       : /times|georgia|garamond|cambria|book|serif|minion|palat|baskerv/i.test(n.replace(/sans/i, '')) || (fam === 'serif' && !/sans|arial|helv|calibri/i.test(n)) ? 'serif' : 'sans';
     return { bold, italic, kind, name: n };
@@ -53,14 +54,31 @@ const PdfEditor = (() => {
       await page.render({ canvasContext: c.getContext('2d'), viewport: page.getViewport({ scale: 2 / vp.width }) }).promise.catch(() => {});
       p.fontsReady = true;
     }
+    // textContent can name the same font for a regular and a bold face, so find each item's real font
+    // by walking the drawing operators in the same order: one entry per visible character
+    const ol = await page.getOperatorList();
+    const OPS = pdfjsLib.OPS, seq = [];
+    let curFont = null;
+    for (let i = 0; i < ol.fnArray.length; i++) {
+      const fn = ol.fnArray[i];
+      if (fn === OPS.setFont) curFont = ol.argsArray[i][0];
+      else if (fn === OPS.showText || fn === OPS.showSpacedText || fn === OPS.nextLineShowText || fn === OPS.nextLineSetSpacingShowText) {
+        const glyphs = ol.argsArray[i][fn === OPS.nextLineSetSpacingShowText ? 2 : 0] || [];
+        for (const g of glyphs) if (g && typeof g === 'object' && g.unicode && g.unicode.trim()) for (const ch of g.unicode) if (ch.trim()) seq.push(curFont);
+      }
+    }
+    let pos = 0;
     const pieces = [];
     for (const it of tc.items) {
+      const visible = [...(it.str || '')].filter(ch => ch.trim()).length;
+      const realFont = seq[pos] || it.fontName;
+      pos += visible;
       if (!it.str || !it.str.trim()) continue;
       const t = pdfjsLib.Util.transform(vp.transform, it.transform);
       if (Math.abs(t[1]) > 0.01 * Math.abs(t[0]) || t[0] <= 0) continue; // only level, left-to-right text
       const h = Math.hypot(t[2], t[3]);
       const w = it.width * (Math.hypot(t[0], t[1]) / Math.hypot(it.transform[0], it.transform[1]) || 1);
-      pieces.push({ str: it.str, x: t[4], base: t[5], h, w, font: it.fontName });
+      pieces.push({ str: it.str, x: t[4], base: t[5], h, w, font: realFont, styleKey: it.fontName });
     }
     pieces.sort((a, b) => Math.abs(a.base - b.base) < 0.3 * Math.min(a.h, b.h) ? a.x - b.x : a.base - b.base);
     const runs = [];
@@ -73,7 +91,7 @@ const PdfEditor = (() => {
         r.w = q.x + q.w - r.x;
       } else runs.push({ ...q });
     }
-    runs.forEach(r => { r.style = fontInfo(page, r.font, tc.styles); r.top = r.base - r.h * 0.86; r.bh = r.h * 1.1; r.str = r.str.replace(/\s+$/, ''); });
+    runs.forEach(r => { r.style = fontInfo(page, r.font, tc.styles, r.styleKey); r.top = r.base - r.h * 0.86; r.bh = r.h * 1.1; r.str = r.str.replace(/\s+$/, ''); });
     p.runs = runs;
     return runs;
   }
