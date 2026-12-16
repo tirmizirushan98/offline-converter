@@ -114,6 +114,13 @@ const TOOLS = [
   { id: 'to-odp', group: 'Office formats', label: 'Convert to OpenDocument Slides (.odp)', to: 'odp', from: ['pptx', 'ppt'], engine: true, browser: null },
   { id: 'office-to-jpg', group: 'Office formats', label: 'Slides / pages → JPG images', to: 'jpg', from: [...PPT, ...WORD], engine: true, browser: null },
 
+  // ---- Translation (Chrome's built-in, on-device translator)
+  { id: 'translate', group: 'Office formats', label: 'Translate a document', to: 'docx', from: ['docx', 'pdf', 'txt', 'md', 'markdown', 'html', 'htm'], engine: false, browser: 'good',
+    needsApi: 'Translator', needsReason: 'Needs the translator built into Chrome on a computer (version 138 or newer)',
+    options: [{ id: 'target', label: 'Translate into', type: 'select', choices: [['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['tr', 'Turkish'], ['ru', 'Russian'], ['uk', 'Ukrainian'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['bn', 'Bengali'], ['ur', 'Urdu'], ['zh', 'Chinese (Simplified)'], ['ja', 'Japanese'], ['ko', 'Korean'], ['vi', 'Vietnamese'], ['th', 'Thai'], ['id', 'Indonesian']] },
+      { id: 'source', label: 'From', type: 'select', choices: [['auto', 'Detect the language'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['tr', 'Turkish'], ['ru', 'Russian'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ur', 'Urdu'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ko', 'Korean']] }],
+    note: 'Uses the translator built into Chrome, which runs on this computer: your text is not sent anywhere. Chrome downloads each language once, then it works offline. Word files keep their headings, lists and tables; PDFs come back as Word files.' },
+
   // ---- Audio and video
   { id: 'video-to-mp4', group: 'Audio & video', label: 'Convert video to MP4', to: 'mp4', from: VIDEO, engine: false, browser: 'good',
     options: [{ id: 'quality', label: 'Quality', type: 'select', choices: [['medium', 'Balanced'], ['high', 'High (bigger file)'], ['small', 'Smaller file']] }], note: MEDIA_NOTE },

@@ -1,7 +1,7 @@
 // In-browser converters. Everything here runs on the device itself (desktop
 // browser, phone or tablet) using bundled JavaScript libraries - no network.
 // Each converter: async (files: File[], opts) => [{ name, blob }]
-/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord, PdfCompare, Ocr, Ebook, Media, PdfA */
+/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord, PdfCompare, Ocr, Ebook, Media, PdfA, Translate */
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
@@ -584,6 +584,9 @@ const BrowserEngine = (() => {
   T['epub-to-pdf'] = each((f, opts) => Ebook.toPdf(f, opts, bookHelpers));
   T['epub-to-txt'] = each((f) => Ebook.toTxt(f));
   T['to-epub'] = each((f, opts) => Ebook.makeEpub(f, opts, bookHelpers));
+
+  // ---- translation (translate.js, Chrome's on-device translator)
+  T['translate'] = (files, opts) => Translate.run(files, opts, { loadPdfJs, renderPage, canvasToBlob, status: opts.onStatus });
 
   // ---- PDF/A archive (pdfa.js)
   T['pdf-to-pdfa'] = (files, opts) => PdfA.run(files, opts, { loadPdfJs, canvasToBlob, status: opts.onStatus });
