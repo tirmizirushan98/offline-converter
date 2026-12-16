@@ -166,7 +166,7 @@
       if (!fits(t, files)) continue;
       const p = plan(t, files);
       if (!p.how) blocked.push({ t, p });
-      if (COPY_GROUPS.includes(t.group)) {
+      if (COPY_GROUPS.includes(t.group) && !t.notCopy) { // a plain format change, not a tool like OCR or translation
         const prev = copies.get(t.to);
         const rank = (x) => !x.p.how ? 0 : { basic: 1, good: 2, best: 3 }[x.p.quality] || 1;
         if (!prev || rank({ p }) > rank(prev)) copies.set(t.to, { t, p });

@@ -2,7 +2,7 @@
 // v2.0 lives under /v2.0/ beside the original app at the site root, on the same origin:
 // its caches carry their own prefix, and it only ever removes its own old ones.
 const PREFIX = 'offline-converter-2.0-';
-const CACHE = PREFIX + 'r3';
+const CACHE = PREFIX + 'r4';
 const ASSETS = [
   './', 'index.html', 'app.html', 'landing.css', 'style.css', 'app.js', 'tools.js', 'browser-engine.js', 'pdf-to-word.js', 'photo-tool.js', 'pdf-editor.js', 'pdf-compare.js', 'ocr.js', 'ebook.js', 'media.js', 'pdfa.js', 'translate.js', 'manifest.webmanifest',
   'icon.svg', 'icon-192.png', 'icon-512.png',
