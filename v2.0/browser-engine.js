@@ -1,7 +1,7 @@
 // In-browser converters. Everything here runs on the device itself (desktop
 // browser, phone or tablet) using bundled JavaScript libraries - no network.
 // Each converter: async (files: File[], opts) => [{ name, blob }]
-/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord */
+/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord, PdfCompare */
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
@@ -574,6 +574,9 @@ const BrowserEngine = (() => {
   T['to-jpg'] = imageTo('image/jpeg', 'jpg');
   T['to-png'] = imageTo('image/png', 'png');
   T['to-webp'] = imageTo('image/webp', 'webp');
+
+  // ---- compare two PDFs (pdf-compare.js)
+  T['compare-pdf'] = (files, opts) => PdfCompare.run(files, opts, { loadPdfJs });
 
   return { run: (id, files, opts) => T[id](files, opts || {}), has: (id) => id in T, parseRanges, heicToPng };
 })();
