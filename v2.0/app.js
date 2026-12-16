@@ -53,6 +53,7 @@
     'office-to-jpg': ['convert', 'Slides or pages as images'],
     'photo-resize': ['images', 'Visa, passport and exact-size photos'],
     'sign-pdf': ['edit', 'Draw, type or upload your signature'],
+    'ocr-pdf': ['convert', 'Find, select and copy the words in scans and photos'],
     'redact-pdf': ['security', 'Black out text and areas for good'],
     'compare-pdf': ['organise', 'See every word that changed between two versions'],
     'to-jpg': ['images', 'Any image, iPhone HEIC included'], 'to-png': ['images', 'Any image to PNG'], 'to-webp': ['images', 'Any image to WebP'],
@@ -63,7 +64,7 @@
   const VERB = { 'merge-pdf': 'Merge', 'split-pdf': 'Split', 'extract-pages': 'Extract Pages', 'delete-pages': 'Delete Pages', 'rotate-pdf': 'Rotate',
     'compress-pdf': 'Compress', 'compress-images': 'Compress', 'watermark-pdf': 'Add Watermark', 'page-numbers': 'Add Page Numbers', 'remove-metadata': 'Remove Info',
     'protect-pdf': 'Protect', 'unlock-pdf': 'Unlock', 'photo-resize': 'Create Photo',
-    'sign-pdf': 'Save Signed PDF', 'compare-pdf': 'Compare', 'redact-pdf': 'Save Redacted PDF' };
+    'sign-pdf': 'Save Signed PDF', 'compare-pdf': 'Compare', 'redact-pdf': 'Save Redacted PDF', 'ocr-pdf': 'Read Text' };
 
   // glyphs: drawn for 20x20, white on a coloured square
   const G = {
@@ -87,6 +88,7 @@
     stamp: '<path d="M8 10.5L8.3 4.8a1.7 1.7 0 0 1 3.4 0L12 10.5z" fill="currentColor"/><rect x="4" y="11" width="12" height="3" rx="1" fill="currentColor"/><path d="M5 16.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     hash: '<path d="M8 3.5L6.6 16.5M13.4 3.5L12 16.5M4 7.5h12.5M3.5 12.5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     sparkle: '<path d="M9 3l1.7 4.3L15 9l-4.3 1.7L9 15l-1.7-4.3L3 9l4.3-1.7z" fill="currentColor"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/>',
+    ocr: '<path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M13 3h2.5A1.5 1.5 0 0 1 17 4.5V7M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13M7 17H4.5A1.5 1.5 0 0 1 3 15.5V13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 8h7M6.5 10.5h7M6.5 13h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     redact: '<path d="M5.5 2.5h6l3.5 3.5v11.5h-9.5z" fill="currentColor" opacity=".55"/><rect x="3" y="8" width="14" height="3.4" rx=".8" fill="currentColor"/><rect x="3" y="12.6" width="9" height="3.4" rx=".8" fill="currentColor"/>',
     compare: '<rect x="2.5" y="4" width="6.5" height="12" rx="1.2" fill="currentColor"/><rect x="11" y="4" width="6.5" height="12" rx="1.2" fill="currentColor" opacity=".55"/><path d="M4.3 8h3M4.3 10.5h3M12.8 8h3M12.8 10.5h3" stroke="var(--c)" stroke-width="1.2" stroke-linecap="round"/>',
     sign: '<path d="M3 13.5c2.2-4.5 3.6-7.8 4.6-7.8 1.6 0-1.4 9.3.4 9.3 1.4 0 2.3-4.3 3.4-4.3.9 0 .6 2.9 1.6 2.9.8 0 1.4-1.1 2.2-1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 17h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>',
@@ -95,7 +97,7 @@
   const TOOL_GLYPH = { 'merge-pdf': ['merge', 'var(--c-indigo)'], 'split-pdf': ['split', 'var(--c-indigo)'], 'extract-pages': ['pages', 'var(--c-indigo)'], 'delete-pages': ['trash', 'var(--c-indigo)'],
     'rotate-pdf': ['rotate', 'var(--c-indigo)'], 'compress-pdf': ['compress', 'var(--c-teal)'], 'compress-images': ['compress', 'var(--c-teal)'], 'watermark-pdf': ['stamp', 'var(--c-orange)'],
     'page-numbers': ['hash', 'var(--c-orange)'], 'protect-pdf': ['lock', 'var(--c-gray)'], 'unlock-pdf': ['unlock', 'var(--c-gray)'], 'remove-metadata': ['sparkle', 'var(--c-gray)'],
-    'photo-resize': ['person', 'var(--c-pink)'], 'sign-pdf': ['sign', 'var(--c-orange)'], 'compare-pdf': ['compare', 'var(--c-indigo)'], 'redact-pdf': ['redact', 'var(--c-gray)'] };
+    'photo-resize': ['person', 'var(--c-pink)'], 'sign-pdf': ['sign', 'var(--c-orange)'], 'compare-pdf': ['compare', 'var(--c-indigo)'], 'redact-pdf': ['redact', 'var(--c-gray)'], 'ocr-pdf': ['ocr', 'var(--c-red)'] };
   const TARGET_GLYPH = { pdf: 'doc', docx: 'text', odt: 'text', txt: 'text', xlsx: 'table', csv: 'table', ods: 'table', pptx: 'slides', odp: 'slides', html: 'globe' };
   function iconFor(t) {
     const [g, c] = TOOL_GLYPH[t.id] || [TARGET_GLYPH[t.to] || 'photo', FAMILY_COLOR[fam(t.to)]];
@@ -165,6 +167,7 @@
     'protect-pdf': 'password encrypt secure', 'unlock-pdf': 'decrypt password remove', 'remove-metadata': 'privacy clean author exif hidden metadata',
     'photo-resize': 'visa passport id crop resize dimensions', 'pdf-to-text': 'copy extract text', 'images-to-pdf': 'scan photos combine jpg png',
     'sign-pdf': 'signature e-sign esign fill initials date docusign',
+    'ocr-pdf': 'ocr scan scanned searchable recognise recognize text extract copy tesseract photo image to text',
     'redact-pdf': 'redaction black out hide censor remove private personal confidential',
     'compare-pdf': 'diff difference versions changes track compare redline' };
   const ALIAS = { word: 'docx', doc: 'docx', excel: 'xlsx', xls: 'xlsx', powerpoint: 'pptx', ppt: 'pptx', jpeg: 'jpg', image: 'jpg', images: 'jpg', picture: 'jpg', photo: 'jpg', text: 'txt', markdown: 'md', web: 'html' };
@@ -516,7 +519,7 @@
     const started = performance.now();
     try {
       let results = [];
-      const run = (files) => p.how === 'engine' ? runEngine(tool, files, opts) : BrowserEngine.run(tool.id, files, opts);
+      const run = (files) => p.how === 'engine' ? runEngine(tool, files, opts) : BrowserEngine.run(tool.id, files, { ...opts, onStatus: (t) => setStatus(t) });
       if (tool.editor === 'photo') { setStatus('Creating photo…'); results = await PhotoTool.exportFiles(); }
       else if (tool.editor) { setStatus('Saving…'); results = await PdfEditor.exportFiles(); }
       else if (tool.multi) { setStatus(`Working on ${plural(state.files.length, 'file')}…`); results = await run(state.files); }
