@@ -53,7 +53,7 @@ const TOOLS = [
     options: [DPI, PDF_PASSWORD] },
   { id: 'pdf-to-webp', group: 'Convert from PDF', label: 'PDF → WebP images', to: 'webp', from: ['pdf'], engine: false, browser: 'good', options: [DPI, PDF_PASSWORD],
     note: 'WebP files are smaller than JPG at the same quality and open in every current browser.' },
-  { id: 'ocr-pdf', group: 'Convert from PDF', label: 'OCR: make scans searchable', to: 'pdf', from: ['pdf', ...IMG, ...IMG_EXTRA], engine: false, browser: 'good', browserFrom: ['pdf', ...IMG_BROWSER],
+  { id: 'ocr-pdf', group: 'Convert from PDF', notCopy: true, label: 'OCR: make scans searchable', to: 'pdf', from: ['pdf', ...IMG, ...IMG_EXTRA], engine: false, browser: 'good', browserFrom: ['pdf', ...IMG_BROWSER],
     options: [{ id: 'lang', label: 'Language of the text', type: 'select', choices: [['eng', 'English'], ['fra', 'French'], ['deu', 'German'], ['spa', 'Spanish'], ['ita', 'Italian'], ['por', 'Portuguese'], ['nld', 'Dutch']] },
       { id: 'output', label: 'Save as', type: 'select', choices: [['pdf', 'Searchable PDF'], ['txt', 'Text file']] },
       { id: 'redo', label: 'Pages that already have text', type: 'select', choices: [['skip', 'Leave as they are'], ['all', 'Read them again']] }, PDF_PASSWORD],
@@ -115,7 +115,7 @@ const TOOLS = [
   { id: 'office-to-jpg', group: 'Office formats', label: 'Slides / pages → JPG images', to: 'jpg', from: [...PPT, ...WORD], engine: true, browser: null },
 
   // ---- Translation (Chrome's built-in, on-device translator)
-  { id: 'translate', group: 'Office formats', label: 'Translate a document', to: 'docx', from: ['docx', 'pdf', 'txt', 'md', 'markdown', 'html', 'htm'], engine: false, browser: 'good',
+  { id: 'translate', group: 'Office formats', notCopy: true, label: 'Translate a document', to: 'docx', from: ['docx', 'pdf', 'txt', 'md', 'markdown', 'html', 'htm'], engine: false, browser: 'good',
     needsApi: 'Translator', needsReason: 'Needs the translator built into Chrome on a computer (version 138 or newer)',
     options: [{ id: 'target', label: 'Translate into', type: 'select', choices: [['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['tr', 'Turkish'], ['ru', 'Russian'], ['uk', 'Ukrainian'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['bn', 'Bengali'], ['ur', 'Urdu'], ['zh', 'Chinese (Simplified)'], ['ja', 'Japanese'], ['ko', 'Korean'], ['vi', 'Vietnamese'], ['th', 'Thai'], ['id', 'Indonesian']] },
       { id: 'source', label: 'From', type: 'select', choices: [['auto', 'Detect the language'], ['en', 'English'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['tr', 'Turkish'], ['ru', 'Russian'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ur', 'Urdu'], ['zh', 'Chinese'], ['ja', 'Japanese'], ['ko', 'Korean']] }],
