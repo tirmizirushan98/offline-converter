@@ -162,9 +162,10 @@ const TOOLS = [
 
 // Things online converters offer that this app deliberately does NOT fake.
 const NOT_SUPPORTED = [
-  'OCR (making scanned PDFs searchable) — needs an OCR engine such as Tesseract',
-  'Editing PDF text, e-signatures, redaction, PDF/A archiving, comparing PDFs, translation',
-  'Audio / video / e-book conversion',
+  'Certificate-based digital signatures (Sign PDF adds a picture of your signature)',
+  'Kindle-only formats such as MOBI and AZW3. Send an EPUB to your Kindle instead',
+  'Copy-protected (DRM) e-books, audio or video',
+  'PowerPoint conversion and PDF passwords in the browser. The desktop app does these',
 ];
 
 if (typeof module !== 'undefined') module.exports = { TOOLS, NOT_SUPPORTED };
