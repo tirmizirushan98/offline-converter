@@ -1,7 +1,7 @@
 // In-browser converters. Everything here runs on the device itself (desktop
 // browser, phone or tablet) using bundled JavaScript libraries - no network.
 // Each converter: async (files: File[], opts) => [{ name, blob }]
-/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord, PdfCompare, Ocr */
+/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord, PdfCompare, Ocr, Ebook */
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
@@ -375,7 +375,7 @@ const BrowserEngine = (() => {
     const pdf = await loadPdfJs(f, opts);
     const { blob, scannedPages } = await PdfToWord.convert(pdf, opts, { renderPage, canvasToBlob });
     const res = out(`${stem(f.name)}.docx`, blob);
-    if (scannedPages.length) res.note = `${scannedPages.length === pdf.numPages ? 'This PDF is a scan, so its pages came through as pictures' : `Page${scannedPages.length > 1 ? 's' : ''} ${scannedPages.join(', ')} ${scannedPages.length > 1 ? 'are scans' : 'is a scan'}, so ${scannedPages.length > 1 ? 'they' : 'it'} came through as a picture`}. This app can't read text from scans.`;
+    if (scannedPages.length) res.note = `${scannedPages.length === pdf.numPages ? 'This PDF is a scan, so its pages came through as pictures' : `Page${scannedPages.length > 1 ? 's' : ''} ${scannedPages.join(', ')} ${scannedPages.length > 1 ? 'are scans' : 'is a scan'}, so ${scannedPages.length > 1 ? 'they' : 'it'} came through as a picture`}. Run OCR on the PDF first to get editable text from scans.`;
     return [res];
   });
 
@@ -574,6 +574,12 @@ const BrowserEngine = (() => {
   T['to-jpg'] = imageTo('image/jpeg', 'jpg');
   T['to-png'] = imageTo('image/png', 'png');
   T['to-webp'] = imageTo('image/webp', 'webp');
+
+  // ---- e-books (ebook.js)
+  const bookHelpers = { loadPdfJs, renderPage, canvasToBlob, htmlToPdfBlob, markdownToHtml };
+  T['epub-to-pdf'] = each((f, opts) => Ebook.toPdf(f, opts, bookHelpers));
+  T['epub-to-txt'] = each((f) => Ebook.toTxt(f));
+  T['to-epub'] = each((f, opts) => Ebook.makeEpub(f, opts, bookHelpers));
 
   // ---- OCR (ocr.js, Tesseract loaded on first use)
   T['ocr-pdf'] = (files, opts) => Ocr.run(files, opts, { loadPdfJs, loadImage, canvasToBlob, status: opts.onStatus });

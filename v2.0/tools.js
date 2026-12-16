@@ -104,6 +104,15 @@ const TOOLS = [
   { id: 'to-odp', group: 'Office formats', label: 'Convert to OpenDocument Slides (.odp)', to: 'odp', from: ['pptx', 'ppt'], engine: true, browser: null },
   { id: 'office-to-jpg', group: 'Office formats', label: 'Slides / pages → JPG images', to: 'jpg', from: [...PPT, ...WORD], engine: true, browser: null },
 
+  // ---- E-books
+  { id: 'to-epub', group: 'E-books', label: 'Make an e-book (EPUB)', to: 'epub', from: ['docx', 'md', 'markdown', 'txt', 'html', 'htm', 'pdf'], engine: false, browser: 'good',
+    options: [{ id: 'title', label: 'Title (blank = from the document)', type: 'text' }, { id: 'author', label: 'Author', type: 'text' }],
+    note: 'Chapters are made from the main headings. Works in Apple Books, Google Play Books, Kobo, and on Kindle through Send to Kindle.' },
+  { id: 'epub-to-pdf', group: 'E-books', label: 'EPUB → PDF', to: 'pdf', from: ['epub'], engine: false, browser: 'good',
+    options: [{ id: 'page', label: 'Page size', type: 'select', choices: [['a5', 'A5, like a paperback'], ['a4', 'A4'], ['letter', 'US Letter']] }],
+    note: 'Laid out like a book, with real, selectable text and pictures. Copy-protected (DRM) books can\'t be converted.' },
+  { id: 'epub-to-txt', group: 'E-books', label: 'EPUB → Text', to: 'txt', from: ['epub'], engine: false, browser: 'good' },
+
   // ---- Images
   { id: 'photo-resize', group: 'Image tools', label: 'Visa & passport photo', to: 'jpg', from: [...IMG, ...IMG_EXTRA], engine: false, browser: 'good',
     browserFrom: IMG_BROWSER, editor: 'photo', maxFiles: 1, featured: true,
