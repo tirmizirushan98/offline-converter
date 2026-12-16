@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Offline Converter</title>
+  <meta name="description" content="Convert, combine and compress PDFs, documents and photos on your own device. Nothing is uploaded.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar (Mac) — on iPhone the same content becomes the first screen -->
+    <aside class="sidebar" aria-label="Tool categories">
+      <a class="sb-brand" href="./"><img src="icon.svg" alt="" width="22" height="22"><span>Offline Converter</span></a>
+      <nav id="cats" class="sb-nav"></nav>
+      <div class="sb-foot">
+        <p id="mode" class="status"><span class="dot" aria-hidden="true"></span><span id="mode-text">Checking…</span></p>
+        <button id="install" class="text-btn" type="button" hidden>Install App</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="toolbar">
+        <button id="back" class="back" type="button" hidden><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="back-label">Tools</span></button>
+        <p id="bar-title" class="bar-title" aria-hidden="true"></p>
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.6 10.6L14.5 14.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search tools">
+          <kbd id="q-kbd" aria-hidden="true">⌘K</kbd>
+        </label>
+      </header>
+
+      <div class="views">
+        <!-- Tool list -->
+        <section id="v-list" class="view" aria-labelledby="list-title">
+          <h1 id="list-title" class="large-title">All Tools</h1>
+          <button id="well" class="well" type="button">
+            <span class="docs" aria-hidden="true"><i class="doc d1"></i><i class="doc d2"></i><i class="doc d3"></i></span>
+            <span class="well-text"><b id="well-title">Drop files here</b><span id="well-sub">or click to choose. Everything stays on this device.</span></span>
+          </button>
+          <div id="list" class="list"></div>
+          <p id="no-match" class="empty" hidden>No tools match your search.</p>
+        </section>
+
+        <!-- Files added without choosing a tool -->
+        <section id="v-files" class="view" hidden aria-labelledby="files-title">
+          <h1 id="files-title" class="large-title">Your Files</h1>
+          <div class="group">
+            <h2 class="group-head">Files</h2>
+            <ul id="files-a" class="rows files"></ul>
+            <button class="row add-row" type="button" data-add><span class="plus" aria-hidden="true">+</span><span>Add Files…</span></button>
+          </div>
+          <div id="make-group" class="group">
+            <h2 class="group-head">Make</h2>
+            <div id="targets" class="rows"></div>
+          </div>
+          <div id="more-group" class="group">
+            <h2 class="group-head">More Tools</h2>
+            <div id="actions" class="rows"></div>
+          </div>
+          <p id="pick-empty" class="empty" hidden></p>
+        </section>
+
+        <!-- One tool -->
+        <section id="v-tool" class="view" hidden aria-labelledby="tool-title">
+          <div class="tool-head">
+            <span id="tool-icon" class="app-icon big" aria-hidden="true"></span>
+            <div><h1 id="tool-title" class="title1">Tool</h1><p id="tool-desc" class="secondary"></p></div>
+          </div>
+          <p id="tool-note" class="footnote note"></p>
+
+          <div class="group">
+            <div class="group-head-row"><h2 class="group-head">Files</h2><button id="clear" class="text-btn small" type="button" hidden>Remove All</button></div>
+            <button id="drop" class="well compact" type="button" hidden>
+              <span class="docs" aria-hidden="true"><i class="doc d1"></i><i class="doc d2"></i><i class="doc d3"></i></span>
+              <span class="well-text"><b id="drop-title">Add files</b><span id="drop-sub">Drop them here or click to choose.</span></span>
+            </button>
+            <ul id="files" class="rows files"></ul>
+            <button id="add-more" class="row add-row" type="button" data-add hidden><span class="plus" aria-hidden="true">+</span><span>Add Files…</span></button>
+            <p id="need" class="group-foot warn" hidden></p>
+          </div>
+
+          <div id="options-group" class="group">
+            <h2 class="group-head">Options</h2>
+            <div id="options" class="options rows"></div>
+          </div>
+
+          <div class="action-bar">
+            <div class="progress" id="progress" hidden><i></i></div>
+            <p id="status" class="footnote status-line" role="status"></p>
+            <button id="convert" class="btn primary" type="button">Convert</button>
+          </div>
+
+          <div id="done" class="group" hidden>
+            <div class="group-head-row"><h2 class="group-head">Results</h2><button id="save-all" class="text-btn small" type="button" hidden>Save All</button></div>
+            <ul id="results" class="rows results"></ul>
+          </div>
+          <div id="chain-group" class="group" hidden>
+            <h2 class="group-head">Continue With</h2>
+            <div id="chain" class="rows"></div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="app-foot">
+        <details id="unavailable" hidden><summary>Not available on this device</summary><ul id="unavailable-list"></ul></details>
+        <details><summary>What this app can’t do</summary><ul id="not-supported"></ul></details>
+      </footer>
+    </main>
+  </div>
+
+  <input id="file" type="file" multiple hidden>
+  <div id="drop-veil" class="drop-veil" aria-hidden="true"><div><span class="docs"><i class="doc d1"></i><i class="doc d2"></i><i class="doc d3"></i></span><b>Drop to add</b><span>Files stay on this device</span></div></div>
+
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/mammoth.browser.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/html2pdf.bundle.min.js"></script>
+  <script src="tools.js"></script>
+  <script src="pdf-to-word.js"></script>
+  <script src="browser-engine.js"></script>
+  <script src="photo-tool.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
