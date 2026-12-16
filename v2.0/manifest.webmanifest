@@ -3,7 +3,7 @@
   "name": "Offline Converter 2.0",
   "short_name": "Converter",
   "description": "Convert PDF, Word, Excel, PowerPoint and images on your own device.",
-  "start_url": "./app.html",
+  "start_url": "./app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f5f7",
