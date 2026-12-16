@@ -82,6 +82,8 @@ const TOOLS = [
   { id: 'page-numbers', group: 'Edit PDF', label: 'Add page numbers', to: 'pdf', from: ['pdf'], engine: false, browser: 'good',
     options: [{ id: 'style', label: 'Format', type: 'select', choices: [['n-of', '1 / 10'], ['n', '1'], ['page-n', 'Page 1 of 10']] },
       { id: 'position', label: 'Position', type: 'select', choices: [['bottom-center', 'Bottom centre'], ['bottom-right', 'Bottom right'], ['top-right', 'Top right']] }] },
+  { id: 'edit-pdf', group: 'Edit PDF', label: 'Edit PDF text', to: 'pdf', from: ['pdf'], engine: false, browser: 'good', editor: 'edit', maxFiles: 1,
+    note: 'Click a line to change it; it keeps its size, style and colour. Best for small fixes like names, dates and numbers. For scans, run OCR first.' },
   { id: 'sign-pdf', group: 'Edit PDF', label: 'Sign PDF', to: 'pdf', from: ['pdf'], engine: false, browser: 'good', editor: 'sign', maxFiles: 1, featured: true,
     note: 'Adds a picture of your signature, like signing on paper. It is not a certificate-based digital signature.' },
   { id: 'redact-pdf', group: 'PDF security', label: 'Redact PDF', to: 'pdf', from: ['pdf'], engine: false, browser: 'good', editor: 'redact', maxFiles: 1,

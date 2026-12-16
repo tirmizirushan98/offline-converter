@@ -54,6 +54,7 @@
     'to-ods': ['convert', 'Spreadsheets to OpenDocument'], 'to-pptx': ['convert', 'Older slides to PowerPoint'], 'to-odp': ['convert', 'Slides to OpenDocument'],
     'office-to-jpg': ['convert', 'Slides or pages as images'],
     'photo-resize': ['images', 'Visa, passport and exact-size photos'],
+    'edit-pdf': ['edit', 'Fix names, dates and numbers in place'],
     'sign-pdf': ['edit', 'Draw, type or upload your signature'],
     'video-to-mp4': ['media', 'MOV, WebM, MKV, AVI and more to MP4'], 'compress-video': ['media', 'Smaller videos for sharing'],
     'video-to-gif': ['media', 'A short clip as an animated GIF'], 'extract-audio': ['media', 'Save a video’s sound as MP3 and more'],
@@ -71,7 +72,7 @@
   const VERB = { 'merge-pdf': 'Merge', 'split-pdf': 'Split', 'extract-pages': 'Extract Pages', 'delete-pages': 'Delete Pages', 'rotate-pdf': 'Rotate',
     'compress-pdf': 'Compress', 'compress-images': 'Compress', 'watermark-pdf': 'Add Watermark', 'page-numbers': 'Add Page Numbers', 'remove-metadata': 'Remove Info',
     'protect-pdf': 'Protect', 'unlock-pdf': 'Unlock', 'photo-resize': 'Create Photo',
-    'sign-pdf': 'Save Signed PDF', 'compare-pdf': 'Compare', 'compress-video': 'Compress', 'video-to-gif': 'Make GIF', 'extract-audio': 'Save Sound', 'redact-pdf': 'Save Redacted PDF', 'ocr-pdf': 'Read Text' };
+    'sign-pdf': 'Save Signed PDF', 'edit-pdf': 'Save Edited PDF', 'compare-pdf': 'Compare', 'compress-video': 'Compress', 'video-to-gif': 'Make GIF', 'extract-audio': 'Save Sound', 'redact-pdf': 'Save Redacted PDF', 'ocr-pdf': 'Read Text' };
 
   // glyphs: drawn for 20x20, white on a coloured square
   const G = {
@@ -107,7 +108,7 @@
   const TOOL_GLYPH = { 'merge-pdf': ['merge', 'var(--c-indigo)'], 'split-pdf': ['split', 'var(--c-indigo)'], 'extract-pages': ['pages', 'var(--c-indigo)'], 'delete-pages': ['trash', 'var(--c-indigo)'],
     'rotate-pdf': ['rotate', 'var(--c-indigo)'], 'compress-pdf': ['compress', 'var(--c-teal)'], 'compress-images': ['compress', 'var(--c-teal)'], 'watermark-pdf': ['stamp', 'var(--c-orange)'],
     'page-numbers': ['hash', 'var(--c-orange)'], 'protect-pdf': ['lock', 'var(--c-gray)'], 'unlock-pdf': ['unlock', 'var(--c-gray)'], 'remove-metadata': ['sparkle', 'var(--c-gray)'],
-    'photo-resize': ['person', 'var(--c-pink)'], 'sign-pdf': ['sign', 'var(--c-orange)'], 'compare-pdf': ['compare', 'var(--c-indigo)'], 'redact-pdf': ['redact', 'var(--c-gray)'], 'ocr-pdf': ['ocr', 'var(--c-red)'] };
+    'photo-resize': ['person', 'var(--c-pink)'], 'sign-pdf': ['sign', 'var(--c-orange)'], 'edit-pdf': ['pencil', 'var(--c-orange)'], 'compare-pdf': ['compare', 'var(--c-indigo)'], 'redact-pdf': ['redact', 'var(--c-gray)'], 'ocr-pdf': ['ocr', 'var(--c-red)'] };
   const TARGET_GLYPH = { mp4: 'film', mp3: 'music', epub: 'book', pdf: 'doc', docx: 'text', odt: 'text', txt: 'text', xlsx: 'table', csv: 'table', ods: 'table', pptx: 'slides', odp: 'slides', html: 'globe' };
   function iconFor(t) {
     const [g, c] = TOOL_GLYPH[t.id] || [TARGET_GLYPH[t.to] || 'photo', FAMILY_COLOR[fam(t.to)]];
@@ -176,6 +177,7 @@
     'rotate-pdf': 'turn flip orientation', 'watermark-pdf': 'stamp draft confidential', 'page-numbers': 'paginate numbering',
     'protect-pdf': 'password encrypt secure', 'unlock-pdf': 'decrypt password remove', 'remove-metadata': 'privacy clean author exif hidden metadata',
     'photo-resize': 'visa passport id crop resize dimensions', 'pdf-to-text': 'copy extract text', 'images-to-pdf': 'scan photos combine jpg png',
+    'edit-pdf': 'edit change fix typo modify text word replace',
     'sign-pdf': 'signature e-sign esign fill initials date docusign',
     'video-to-mp4': 'video movie mov convert iphone', 'compress-video': 'video smaller shrink reduce size whatsapp email', 'video-to-gif': 'gif animation animated clip',
     'extract-audio': 'audio sound music mp3 from video rip', 'convert-audio': 'audio music sound mp3 wav m4a flac voice memo',
