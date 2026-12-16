@@ -1,0 +1,4 @@
+ffmpeg.js and 814.ffmpeg.js: @ffmpeg/ffmpeg 0.12.15, MIT licence.
+ffmpeg-core.js and ffmpeg-core.wasm: @ffmpeg/core 0.12.10, FFmpeg compiled to WebAssembly,
+GPL-2.0-or-later (includes x264). Unmodified builds from npm.
+Source code: https://github.com/ffmpegwasm/ffmpeg.wasm (build scripts) and https://ffmpeg.org (FFmpeg).

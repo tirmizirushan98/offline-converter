@@ -11,6 +11,11 @@ const EXCEL = ['xlsx', 'xls', 'ods', 'csv'];
 const PPT = ['pptx', 'ppt', 'odp'];
 const IMG = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'];
 const IMG_EXTRA = ['heic', 'heif', 'tif', 'tiff'];
+const VIDEO = ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi', '3gp', 'wmv', 'flv', 'mpg', 'mpeg', 'ogv', 'ts'];
+const AUDIO = ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'flac', 'wma', 'aiff', 'aif', 'amr'];
+const AUDIO_OUT = { id: 'format', label: 'Save as', type: 'select', choices: [['mp3', 'MP3, plays everywhere'], ['m4a', 'M4A (AAC), Apple devices'], ['wav', 'WAV, uncompressed'], ['flac', 'FLAC, lossless'], ['ogg', 'OGG Vorbis']] };
+const BITRATE = { id: 'bitrate', label: 'Quality', type: 'select', choices: [['192', 'High, 192 kbps'], ['320', 'Best, 320 kbps'], ['128', 'Smaller, 128 kbps']] };
+const MEDIA_NOTE = 'Runs on this device. The first use downloads the audio and video tools (about 31 MB) once. Long videos take a while, especially on phones.';
 
 const PDF_PASSWORD = { id: 'password', label: 'Current PDF password (only if it has one)', type: 'password' };
 const DPI = { id: 'dpi', label: 'Resolution', type: 'select',
@@ -103,6 +108,19 @@ const TOOLS = [
   { id: 'to-pptx', group: 'Office formats', label: 'Convert to PowerPoint (.pptx)', to: 'pptx', from: ['ppt', 'odp'], engine: true, browser: null },
   { id: 'to-odp', group: 'Office formats', label: 'Convert to OpenDocument Slides (.odp)', to: 'odp', from: ['pptx', 'ppt'], engine: true, browser: null },
   { id: 'office-to-jpg', group: 'Office formats', label: 'Slides / pages → JPG images', to: 'jpg', from: [...PPT, ...WORD], engine: true, browser: null },
+
+  // ---- Audio and video
+  { id: 'video-to-mp4', group: 'Audio & video', label: 'Convert video to MP4', to: 'mp4', from: VIDEO, engine: false, browser: 'good',
+    options: [{ id: 'quality', label: 'Quality', type: 'select', choices: [['medium', 'Balanced'], ['high', 'High (bigger file)'], ['small', 'Smaller file']] }], note: MEDIA_NOTE },
+  { id: 'compress-video', group: 'Audio & video', label: 'Compress video', to: 'mp4', from: VIDEO, engine: false, browser: 'good',
+    options: [{ id: 'size', label: 'Largest size', type: 'select', choices: [['720', '720p, good for sharing'], ['1080', '1080p, keeps detail'], ['480', '480p, smallest']] },
+      { id: 'level', label: 'How much to shrink', type: 'select', choices: [['medium', 'Medium, balanced'], ['low', 'A little, best quality'], ['high', 'As much as possible']] }], note: MEDIA_NOTE },
+  { id: 'video-to-gif', group: 'Audio & video', label: 'Video → GIF', to: 'gif', from: VIDEO, engine: false, browser: 'good',
+    options: [{ id: 'length', label: 'Length', type: 'select', choices: [['10', 'First 10 seconds'], ['5', 'First 5 seconds'], ['30', 'First 30 seconds'], ['all', 'Whole video']] },
+      { id: 'width', label: 'Width', type: 'select', choices: [['480', '480 px'], ['320', '320 px, smaller'], ['720', '720 px, sharper']] },
+      { id: 'fps', label: 'Smoothness', type: 'select', choices: [['12', '12 frames a second'], ['15', '15 frames a second'], ['8', '8 frames a second, smaller']] }], note: MEDIA_NOTE },
+  { id: 'extract-audio', group: 'Audio & video', label: 'Take sound out of a video', to: 'mp3', from: VIDEO, engine: false, browser: 'good', options: [AUDIO_OUT, BITRATE], note: MEDIA_NOTE },
+  { id: 'convert-audio', group: 'Audio & video', label: 'Convert audio', to: 'mp3', from: AUDIO, engine: false, browser: 'good', options: [AUDIO_OUT, BITRATE], note: MEDIA_NOTE },
 
   // ---- E-books
   { id: 'to-epub', group: 'E-books', label: 'Make an e-book (EPUB)', to: 'epub', from: ['docx', 'md', 'markdown', 'txt', 'html', 'htm', 'pdf'], engine: false, browser: 'good',

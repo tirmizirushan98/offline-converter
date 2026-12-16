@@ -1,7 +1,7 @@
 // In-browser converters. Everything here runs on the device itself (desktop
 // browser, phone or tablet) using bundled JavaScript libraries - no network.
 // Each converter: async (files: File[], opts) => [{ name, blob }]
-/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord, PdfCompare, Ocr, Ebook */
+/* global PDFLib, pdfjsLib, XLSX, mammoth, JSZip, html2pdf, PdfToWord, PdfCompare, Ocr, Ebook, Media */
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
@@ -574,6 +574,10 @@ const BrowserEngine = (() => {
   T['to-jpg'] = imageTo('image/jpeg', 'jpg');
   T['to-png'] = imageTo('image/png', 'png');
   T['to-webp'] = imageTo('image/webp', 'webp');
+
+  // ---- audio and video (media.js, ffmpeg.wasm loaded on first use)
+  for (const id of ['video-to-mp4', 'compress-video', 'video-to-gif', 'extract-audio', 'convert-audio'])
+    T[id] = (files, opts) => Media.run(id, files, opts, opts.onStatus);
 
   // ---- e-books (ebook.js)
   const bookHelpers = { loadPdfJs, renderPage, canvasToBlob, htmlToPdfBlob, markdownToHtml };

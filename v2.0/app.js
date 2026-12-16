@@ -19,18 +19,20 @@
   // ---------- file types ----------
   const FAMILY = { pdf: 'pdf', doc: 'doc', docx: 'doc', odt: 'doc', rtf: 'doc', xls: 'xls', xlsx: 'xls', ods: 'xls', csv: 'xls',
     ppt: 'ppt', pptx: 'ppt', odp: 'ppt', jpg: 'img', jpeg: 'img', png: 'img', webp: 'img', gif: 'img', bmp: 'img', heic: 'img', heif: 'img', tif: 'img', tiff: 'img',
-    txt: 'txt', md: 'txt', markdown: 'txt', html: 'web', htm: 'web', zip: 'zip', epub: 'book' };
+    txt: 'txt', md: 'txt', markdown: 'txt', html: 'web', htm: 'web', zip: 'zip', epub: 'book',
+    mp4: 'video', mov: 'video', m4v: 'video', webm: 'video', mkv: 'video', avi: 'video', '3gp': 'video', wmv: 'video', flv: 'video', mpg: 'video', mpeg: 'video', ogv: 'video', ts: 'video',
+    mp3: 'audio', wav: 'audio', m4a: 'audio', aac: 'audio', ogg: 'audio', oga: 'audio', opus: 'audio', flac: 'audio', wma: 'audio', aiff: 'audio', aif: 'audio', amr: 'audio' };
   const fam = (ext) => FAMILY[ext] || 'txt';
-  const FAMILY_LABEL = { pdf: 'PDF', doc: 'Word', xls: 'Excel', ppt: 'PowerPoint', img: 'image', txt: 'text', web: 'HTML', zip: 'ZIP', book: 'EPUB' };
-  const FAMILY_COLOR = { pdf: 'var(--c-red)', doc: 'var(--c-word)', xls: 'var(--c-excel)', ppt: 'var(--c-orange)', img: 'var(--c-purple)', txt: 'var(--c-gray)', web: 'var(--c-teal)', zip: 'var(--c-yellow)', book: 'var(--c-orange)' };
+  const FAMILY_LABEL = { pdf: 'PDF', doc: 'Word', xls: 'Excel', ppt: 'PowerPoint', img: 'image', txt: 'text', web: 'HTML', zip: 'ZIP', book: 'EPUB', video: 'video', audio: 'audio' };
+  const FAMILY_COLOR = { pdf: 'var(--c-red)', doc: 'var(--c-word)', xls: 'var(--c-excel)', ppt: 'var(--c-orange)', img: 'var(--c-purple)', txt: 'var(--c-gray)', web: 'var(--c-teal)', zip: 'var(--c-yellow)', book: 'var(--c-orange)', video: 'var(--c-pink)', audio: 'var(--c-red)' };
   const FORMAT_NAMES = {
-    epub: 'EPUB E-book', pdf: 'PDF Document', docx: 'Word Document', xlsx: 'Excel Workbook', pptx: 'PowerPoint Presentation', jpg: 'JPEG Images', png: 'PNG Images', webp: 'WebP Images',
+    mp4: 'MP4 Video', mp3: 'Audio', epub: 'EPUB E-book', pdf: 'PDF Document', docx: 'Word Document', xlsx: 'Excel Workbook', pptx: 'PowerPoint Presentation', jpg: 'JPEG Images', png: 'PNG Images', webp: 'WebP Images',
     tiff: 'TIFF Image', bmp: 'BMP Image', gif: 'GIF Image', txt: 'Plain Text', html: 'Web Page', csv: 'CSV Table', odt: 'OpenDocument Text', ods: 'OpenDocument Spreadsheet', odp: 'OpenDocument Presentation',
   };
 
   // ---------- catalogue ----------
   const CATS = [['all', 'All Tools', 'grid', 'var(--c-gray)'], ['convert', 'Convert', 'arrows', 'var(--c-blue)'], ['organise', 'Organise', 'pages', 'var(--c-indigo)'],
-    ['optimise', 'Compress', 'compress', 'var(--c-teal)'], ['edit', 'Edit', 'pencil', 'var(--c-orange)'], ['security', 'Security', 'lock', 'var(--c-gray)'], ['images', 'Images', 'photo', 'var(--c-purple)']];
+    ['optimise', 'Compress', 'compress', 'var(--c-teal)'], ['edit', 'Edit', 'pencil', 'var(--c-orange)'], ['security', 'Security', 'lock', 'var(--c-gray)'], ['images', 'Images', 'photo', 'var(--c-purple)'], ['media', 'Audio & Video', 'film', 'var(--c-pink)']];
   const META = {
     'word-to-pdf': ['convert', 'Turn Word documents into PDFs'], 'excel-to-pdf': ['convert', 'Turn spreadsheets into PDF tables'],
     'ppt-to-pdf': ['convert', 'Turn slides into a PDF'], 'html-to-pdf': ['convert', 'Save a web page file as a PDF'],
@@ -53,6 +55,9 @@
     'office-to-jpg': ['convert', 'Slides or pages as images'],
     'photo-resize': ['images', 'Visa, passport and exact-size photos'],
     'sign-pdf': ['edit', 'Draw, type or upload your signature'],
+    'video-to-mp4': ['media', 'MOV, WebM, MKV, AVI and more to MP4'], 'compress-video': ['media', 'Smaller videos for sharing'],
+    'video-to-gif': ['media', 'A short clip as an animated GIF'], 'extract-audio': ['media', 'Save a video’s sound as MP3 and more'],
+    'convert-audio': ['media', 'WAV, M4A, FLAC, OGG and more'],
     'to-epub': ['convert', 'Word, Markdown, text or PDF as an e-book'], 'epub-to-pdf': ['convert', 'Read an e-book anywhere, as a PDF'],
     'epub-to-txt': ['convert', 'Just the words of an e-book'],
     'ocr-pdf': ['convert', 'Find, select and copy the words in scans and photos'],
@@ -66,7 +71,7 @@
   const VERB = { 'merge-pdf': 'Merge', 'split-pdf': 'Split', 'extract-pages': 'Extract Pages', 'delete-pages': 'Delete Pages', 'rotate-pdf': 'Rotate',
     'compress-pdf': 'Compress', 'compress-images': 'Compress', 'watermark-pdf': 'Add Watermark', 'page-numbers': 'Add Page Numbers', 'remove-metadata': 'Remove Info',
     'protect-pdf': 'Protect', 'unlock-pdf': 'Unlock', 'photo-resize': 'Create Photo',
-    'sign-pdf': 'Save Signed PDF', 'compare-pdf': 'Compare', 'redact-pdf': 'Save Redacted PDF', 'ocr-pdf': 'Read Text' };
+    'sign-pdf': 'Save Signed PDF', 'compare-pdf': 'Compare', 'compress-video': 'Compress', 'video-to-gif': 'Make GIF', 'extract-audio': 'Save Sound', 'redact-pdf': 'Save Redacted PDF', 'ocr-pdf': 'Read Text' };
 
   // glyphs: drawn for 20x20, white on a coloured square
   const G = {
@@ -90,6 +95,8 @@
     stamp: '<path d="M8 10.5L8.3 4.8a1.7 1.7 0 0 1 3.4 0L12 10.5z" fill="currentColor"/><rect x="4" y="11" width="12" height="3" rx="1" fill="currentColor"/><path d="M5 16.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     hash: '<path d="M8 3.5L6.6 16.5M13.4 3.5L12 16.5M4 7.5h12.5M3.5 12.5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     sparkle: '<path d="M9 3l1.7 4.3L15 9l-4.3 1.7L9 15l-1.7-4.3L3 9l4.3-1.7z" fill="currentColor"/><path d="M15 12.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor"/>',
+    film: '<rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="currentColor"/><path d="M8.3 7.6v4.8l4.2-2.4z" fill="var(--c)"/>',
+    music: '<path d="M7.5 14.5V5l8-1.6v9.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="5.6" cy="14.6" r="2.2" fill="currentColor"/><circle cx="13.6" cy="12.9" r="2.2" fill="currentColor"/>',
     book: '<path d="M10 5.2C8.4 4 6.2 3.5 3.5 3.6v11.3c2.7-.1 4.9.4 6.5 1.6 1.6-1.2 3.8-1.7 6.5-1.6V3.6c-2.7-.1-4.9.4-6.5 1.6z" fill="currentColor"/><path d="M10 5.2v11.3" stroke="var(--c)" stroke-width="1.1"/>',
     ocr: '<path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M13 3h2.5A1.5 1.5 0 0 1 17 4.5V7M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13M7 17H4.5A1.5 1.5 0 0 1 3 15.5V13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.5 8h7M6.5 10.5h7M6.5 13h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
     redact: '<path d="M5.5 2.5h6l3.5 3.5v11.5h-9.5z" fill="currentColor" opacity=".55"/><rect x="3" y="8" width="14" height="3.4" rx=".8" fill="currentColor"/><rect x="3" y="12.6" width="9" height="3.4" rx=".8" fill="currentColor"/>',
@@ -101,7 +108,7 @@
     'rotate-pdf': ['rotate', 'var(--c-indigo)'], 'compress-pdf': ['compress', 'var(--c-teal)'], 'compress-images': ['compress', 'var(--c-teal)'], 'watermark-pdf': ['stamp', 'var(--c-orange)'],
     'page-numbers': ['hash', 'var(--c-orange)'], 'protect-pdf': ['lock', 'var(--c-gray)'], 'unlock-pdf': ['unlock', 'var(--c-gray)'], 'remove-metadata': ['sparkle', 'var(--c-gray)'],
     'photo-resize': ['person', 'var(--c-pink)'], 'sign-pdf': ['sign', 'var(--c-orange)'], 'compare-pdf': ['compare', 'var(--c-indigo)'], 'redact-pdf': ['redact', 'var(--c-gray)'], 'ocr-pdf': ['ocr', 'var(--c-red)'] };
-  const TARGET_GLYPH = { epub: 'book', pdf: 'doc', docx: 'text', odt: 'text', txt: 'text', xlsx: 'table', csv: 'table', ods: 'table', pptx: 'slides', odp: 'slides', html: 'globe' };
+  const TARGET_GLYPH = { mp4: 'film', mp3: 'music', epub: 'book', pdf: 'doc', docx: 'text', odt: 'text', txt: 'text', xlsx: 'table', csv: 'table', ods: 'table', pptx: 'slides', odp: 'slides', html: 'globe' };
   function iconFor(t) {
     const [g, c] = TOOL_GLYPH[t.id] || [TARGET_GLYPH[t.to] || 'photo', FAMILY_COLOR[fam(t.to)]];
     return { g, c };
@@ -170,6 +177,8 @@
     'protect-pdf': 'password encrypt secure', 'unlock-pdf': 'decrypt password remove', 'remove-metadata': 'privacy clean author exif hidden metadata',
     'photo-resize': 'visa passport id crop resize dimensions', 'pdf-to-text': 'copy extract text', 'images-to-pdf': 'scan photos combine jpg png',
     'sign-pdf': 'signature e-sign esign fill initials date docusign',
+    'video-to-mp4': 'video movie mov convert iphone', 'compress-video': 'video smaller shrink reduce size whatsapp email', 'video-to-gif': 'gif animation animated clip',
+    'extract-audio': 'audio sound music mp3 from video rip', 'convert-audio': 'audio music sound mp3 wav m4a flac voice memo',
     'to-epub': 'ebook e-book epub kindle kobo apple books publish', 'epub-to-pdf': 'ebook e-book epub book print', 'epub-to-txt': 'ebook e-book epub',
     'ocr-pdf': 'ocr scan scanned searchable recognise recognize text extract copy tesseract photo image to text',
     'redact-pdf': 'redaction black out hide censor remove private personal confidential',
